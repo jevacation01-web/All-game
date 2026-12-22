@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel · ColorTrade Pro</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #1e293b;
+      --card2: #273549;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #7c3aed;
+      --green: #16a34a;
+      --red: #dc2626;
+      --gold: #f59e0b;
+      --blue: #3b82f6;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; }
+    
+    /* LOGIN */
+    .login-wrap {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+      background: radial-gradient(ellipse at top, #1e1b4b 0%, #0b1120 60%);
+    }
+    .login-card {
+      width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--border);
+      border-radius: 20px; padding: 32px 28px; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.6);
+    }
+    .login-card h1 { font-size: 22px; margin-bottom: 6px; }
+    .login-card p { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+    .login-card input {
+      width: 100%; padding: 13px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: #0f172a; color: #fff; font-size: 15px; margin-bottom: 14px; outline: none;
+    }
+    .login-card input:focus { border-color: var(--accent); }
+    .login-card button {
+      width: 100%; padding: 13px; border: none; border-radius: 12px; background: linear-gradient(135deg, #7c3aed, #5b21b6);
+      color: #fff; font-weight: 700; font-size: 15px; cursor: pointer; transition: transform 0.15s;
+    }
+    .login-card button:active { transform: scale(0.97); }
+    .err { color: #f87171; font-size: 13px; margin-top: 10px; text-align: center; min-height: 18px; }
+
+    /* DASHBOARD */
+    .dashboard { display: none; }
+    .topbar {
+      background: var(--card); border-bottom: 1px solid var(--border); padding: 12px 20px;
+      display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50;
+    }
+    .topbar .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; }
+    .topbar .brand span { background: linear-gradient(135deg,#a855f7,#ef4444); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .topbar-actions { display: flex; gap: 10px; align-items: center; }
+    .topbar a, .topbar button {
+      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--card2);
+      color: #fff; text-decoration: none; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .topbar .logout { background: #7f1d1d; border-color: #991b1b; }
+
+    .layout { display: grid; grid-template-columns: 220px 1fr; min-height: calc(100vh - 57px); }
+    @media (max-width: 800px) { .layout { grid-template-columns: 1fr; } .sidebar { display: none; } }
+
+    .sidebar {
+      background: var(--card); border-right: 1px solid var(--border); padding: 16px 12px;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px; padding: 11px 14px; border-radius: 10px;
+      color: var(--muted); font-weight: 600; font-size: 14px; cursor: pointer; margin-bottom: 4px;
+      transition: all 0.15s;
+    }
+    .nav-item:hover, .nav-item.active { background: var(--card2); color: #fff; }
+    .nav-item.active { background: linear-gradient(90deg, rgba(124,58,237,0.25), transparent); border-left: 3px solid var(--accent); }
+
+    .main { padding: 20px; overflow-x: hidden; }
+    .page { display: none; }
+    .page.active { display: block; animation: fadeIn 0.25s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    h2.page-title { font-size: 20px; margin-bottom: 4px; }
+    .page-desc { color: var(--muted); font-size: 13px; margin-bottom: 20px; }
+
+    /* STATS CARDS */
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-bottom: 24px;
+    }
+    .stat-card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 18px;
+    }
+    .stat-card .label { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .stat-card .value { font-size: 22px; font-weight: 800; }
+    .stat-card.green .value { color: #4ade80; }
+    .stat-card.red .value { color: #f87171; }
+    .stat-card.gold .value { color: #fbbf24; }
+    .stat-card.purple .value { color: #c084fc; }
+
+    /* CARDS */
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 18px;
+    }
+    .card h3 { font-size: 15px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    input, select, textarea {
+      width: 100%; padding: 11px 13px; border-radius: 10px; border: 1px solid var(--border);
+      background: #0f172a; color: #fff; font-size: 14px; margin-bottom: 10px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .btn {
+      padding: 11px 18px; border: none; border-radius: 10px; font-weight: 700; font-size: 14px;
+      cursor: pointer; color: #fff; transition: transform 0.12s, filter 0.12s;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
+    .btn-green { background: linear-gradient(135deg, #16a34a, #15803d); }
+    .btn-red { background: linear-gradient(135deg, #dc2626, #b91c1c); }
+    .btn-gold { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .btn-blue { background: linear-gradient(135deg, #3b82f6, #2563eb); }
+    .btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+    .btn-sm { padding: 7px 12px; font-size: 12px; }
+    .btn-block { width: 100%; }
+
+    .row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .row > * { flex: 1; min-width: 120px; }
+
+    .status-pill {
+      display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .status-pill.ok { background: rgba(22,163,74,0.2); color: #4ade80; }
+    .status-pill.warn { background: rgba(245,158,11,0.2); color: #fbbf24; }
+    .status-pill.err { background: rgba(220,38,38,0.2); color: #f87171; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    .toast {
+      position: fixed; bottom: 24px; right: 24px; background: #1e293b; border: 1px solid var(--border);
+      color: #fff; padding: 12px 18px; border-radius: 12px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4); transform: translateY(80px); opacity: 0;
+      transition: all 0.3s; z-index: 999; max-width: 320px;
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { border-left: 4px solid #16a34a; }
+    .toast.error { border-left: 4px solid #dc2626; }
+
+    .force-preview {
+      display: flex; align-items: center; gap: 12px; background: #0f172a; border-radius: 12px;
+      padding: 14px; margin-top: 10px; border: 1px dashed var(--border);
+    }
+    .ball-preview {
+      width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 20px; color: #fff;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN -->
+  <div class="login-wrap" id="loginScreen">
+    <div class="login-card">
+      <h1>🔐 Admin Control</h1>
+      <p>ColorTrade Pro · Secure Admin Panel</p>
+      <input type="password" id="admPass" placeholder="Enter Admin Password" autocomplete="current-password">
+      <button id="loginBtn">Unlock Dashboard</button>
+      <div class="err" id="loginErr"></div>
+      <p style="margin-top:18px;font-size:11px;color:#64748b;text-align:center;">Default: <code>admin@pro</code></p>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="dashboard" id="dashboard">
+    <div class="topbar">
+      <div class="brand">⚡ <span>ColorTrade Pro</span> Admin</div>
+      <div class="topbar-actions">
+        <a href="index.html" target="_blank">🏠 Open Lobby</a>
+        <a href="color.html" target="_blank">🎨 Color Game</a>
+        <a href="aviator.html" target="_blank">✈️ Aviator</a>
+        <button class="logout" id="logoutBtn">Logout</button>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div class="sidebar">
+        <div class="nav-item active" data-page="overview">📊 Overview</div>
+        <div class="nav-item" data-page="color">🎨 Color Control</div>
+        <div class="nav-item" data-page="aviator">✈️ Aviator Control</div>
+        <div class="nav-item" data-page="users">👥 Users</div>
+        <div class="nav-item" data-page="wallet">💰 Wallet Requests</div>
+        <div class="nav-item" data-page="settings">⚙️ Settings</div>
+      </div>
+
+      <div class="main">
+        <!-- OVERVIEW -->
+        <div class="page active" id="page-overview">
+          <h2 class="page-title">Dashboard Overview</h2>
+          <p class="page-desc">Live snapshot of the platform</p>
+          <div class="stats-grid" id="statsGrid">
+            <div class="stat-card purple"><div class="label">Total Users</div><div class="value" id="statUsers">0</div></div>
+            <div class="stat-card green"><div class="label">Total Balance</div><div class="value" id="statBalance">₹0</div></div>
+            <div class="stat-card gold"><div class="label">Pending Deposits</div><div class="value" id="statDeposits">0</div></div>
+            <div class="stat-card red"><div class="label">Pending Withdraws</div><div class="value" id="statWithdraws">0</div></div>
+          </div>
+
+          <div class="card">
+            <h3>⚡ Quick Force Result</h3>
+            <p class="muted" style="margin-bottom:12px;">Next Color round ko force karne ke liye number select karein</p>
+            <div class="row">
+              <select id="quickBall">
+                <option value="">Auto (Random)</option>
+                <option value="0">0 · Violet+Red · Small</option>
+                <option value="1">1 · Green · Small</option>
+                <option value="2">2 · Red · Small</option>
+                <option value="3">3 · Green · Small</option>
+                <option value="4">4 · Red · Small</option>
+                <option value="5">5 · Violet+Green · Big</option>
+                <option value="6">6 · Red · Big</option>
+                <option value="7">7 · Green · Big</option>
+                <option value="8">8 · Red · Big</option>
+                <option value="9">9 · Green · Big</option>
+              </select>
+              <button class="btn btn-green" id="quickSetBall">Set Next Ball</button>
+            </div>
+            <div id="quickBallStatus" class="muted" style="margin-top:8px;"></div>
+          </div>
+        </div>
+
+        <!-- COLOR CONTROL -->
+        <div class="page" id="page-color">
+          <h2 class="page-title">Color Prediction Control</h2>
+          <p class="page-desc">Next round ka result force karein</p>
+
+          <div class="card">
+            <h3>🎯 Force Next Result (0-9)</h3>
+            <select id="ballSel">
+              <option value="">Auto (Random)</option>
+              <option value="0">0 (Violet + Red, Small)</option>
+              <option value="1">1 (Green, Small)</option>
+              <option value="2">2 (Red, Small)</option>
+              <option value="3">3 (Green, Small)</option>
+              <option value="4">4 (Red, Small)</option>
+              <option value="5">5 (Violet + Green, Big)</option>
+              <option value="6">6 (Red, Big)</option>
+              <option value="7">7 (Green, Big)</option>
+              <option value="8">8 (Red, Big)</option>
+              <option value="9">9 (Green, Big)</option>
+            </select>
+            <div class="row">
+              <button class="btn btn-green btn-block" id="setBallBtn">Set Next Ball</button>
+              <button class="btn btn-outline btn-block" id="clearBallBtn">Reset to Auto</button>
+            </div>
+            <div class="force-preview" id="ballPreview" style="display:none;">
+              <div class="ball-preview" id="ballPreviewCircle">?</div>
+              <div>
+                <div style="font-weight:700;" id="ballPreviewNum">—</div>
+                <div class="muted" id="ballPreviewInfo">—</div>
+              </div>
+            </div>
+            <div id="ballStatus" class="muted" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="card">
+            <h3>📜 Recent Forced Results</h3>
+            <div id="forceHistory" class="muted">No forced results yet.</div>
+          </div>
+        </div>
+
+        <!-- AVIATOR CONTROL -->
+        <div class="page" id="page-aviator">
+          <h2 class="page-title">Aviator Crash Control</h2>
+          <p class="page-desc">Next flight ka crash multiplier set karein</p>
+
+          <div class="card">
+            <h3>✈️ Force Next Crash Multiplier</h3>
+            <input type="number" id="crashInp" step="0.01" min="1.00" placeholder="e.g. 1.50 or 12.40">
+            <div class="row">
+              <button class="btn btn-green btn-block" id="setCrashBtn">Set Next Crash</button>
+              <button class="btn btn-red btn-block" id="clearCrashBtn">Reset to Auto</button>
+            </div>
+            <div id="crashStatus" class="muted" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="card">
+            <h3>Quick Presets</h3>
+            <div class="row" style="gap:8px;">
+              <button class="btn btn-sm btn-outline" onclick="setCrashPreset(1.01)">1.01x</button>
+              <button class="btn btn-sm btn-outline" onclick="setCrashPreset(1.20)">1.20x</button>
+              <button class="btn btn-sm btn-outline" onclick="setCrashPreset(1.50)">1.50x</button>
+              <button class="btn btn-sm btn-outline" onclick="setCrashPreset(2.00)">2.00x</button>
+              <button class="btn btn-sm btn-outline" onclick="setCrashPreset(5.00)">5.00x</button>
+              <button class="btn btn-sm btn-outline" onclick="setCrashPreset(10.00)">10.00x</button>
+              <button class="btn btn-sm btn-outline" onclick="setCrashPreset(25.00)">25.00x</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- USERS -->
+        <div class="page" id="page-users">
+          <h2 class="page-title">Users Management</h2>
+          <p class="page-desc">Local registered users (demo)</p>
+          <div class="card">
+            <div style="overflow-x:auto;">
+              <table>
+                <thead>
+                  <tr><th>Email</th><th>Balance</th><th>Joined</th><th>Action</th></tr>
+                </thead>
+                <tbody id="usersTableBody">
+                  <tr><td colspan="4" class="muted">No users found</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h3>➕ Add Demo Balance</h3>
+            <div class="row">
+              <input type="email" id="addBalEmail" placeholder="User email">
+              <input type="number" id="addBalAmt" placeholder="Amount ₹" min="1">
+              <button class="btn btn-green" id="addBalBtn">Add Balance</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- WALLET -->
+        <div class="page" id="page-wallet">
+          <h2 class="page-title">Wallet Requests</h2>
+          <p class="page-desc">Deposit & Withdraw requests (local demo)</p>
+          <div class="card">
+            <h3>📥 Pending Deposits</h3>
+            <div id="depositsList" class="muted">No pending deposits</div>
+          </div>
+          <div class="card">
+            <h3>📤 Pending Withdrawals</h3>
+            <div id="withdrawsList" class="muted">No pending withdrawals</div>
+          </div>
+        </div>
+
+        <!-- SETTINGS -->
+        <div class="page" id="page-settings">
+          <h2 class="page-title">Settings</h2>
+          <p class="page-desc">Platform configuration</p>
+          <div class="card">
+            <h3>🔑 Change Admin Password</h3>
+            <input type="password" id="newPass" placeholder="New password">
+            <button class="btn btn-primary" id="savePassBtn">Update Password</button>
+            <p class="muted" style="margin-top:8px;">Password localStorage me save hota hai</p>
+          </div>
+          <div class="card">
+            <h3>🗑️ Danger Zone</h3>
+            <button class="btn btn-red" id="clearForceBtn">Clear All Forced Results</button>
+            <button class="btn btn-outline" style="margin-top:8px;" id="resetDemoBtn">Reset Demo Data</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ============ AUTH ============
+    const DEFAULT_PASS = 'admin@pro';
+    const loginScreen = document.getElementById('loginScreen');
+    const dashboard = document.getElementById('dashboard');
+
+    function getAdminPass() {
+      return localStorage.getItem('ct_admin_pass') || DEFAULT_PASS;
+    }
+
+    function showDashboard() {
+      loginScreen.style.display = 'none';
+      dashboard.style.display = 'block';
+      sessionStorage.setItem('ct_adm_ok', '1');
+      refreshAll();
+    }
+
+    document.getElementById('loginBtn').onclick = () => {
+      const pass = document.getElementById('admPass').value;
+      if (pass === getAdminPass()) {
+        showDashboard();
+      } else {
+        document.getElementById('loginErr').textContent = 'Wrong password';
+      }
+    };
+    document.getElementById('admPass').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('loginBtn').click();
+    });
+
+    document.getElementById('logoutBtn').onclick = () => {
+      sessionStorage.removeItem('ct_adm_ok');
+      location.reload();
+    };
+
+    if (sessionStorage.getItem('ct_adm_ok') === '1') showDashboard();
+
+    // ============ NAV ============
+    document.querySelectorAll('.nav-item').forEach(item => {
+      item.onclick = () => {
+        document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        item.classList.add('active');
+        document.getElementById('page-' + item.dataset.page).classList.add('active');
+      };
+    });
+
+    // ============ TOAST ============
+    function toast(msg, type = 'success') {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.className = 'toast show ' + type;
+      setTimeout(() => t.classList.remove('show'), 2800);
+    }
+
+    // ============ COLOR FORCE ============
+    const colorMap = {
+      0: { color: 'Violet+Red', size: 'Small', bg: 'linear-gradient(135deg,#a855f7,#dc2626)' },
+      1: { color: 'Green', size: 'Small', bg: '#16a34a' },
+      2: { color: 'Red', size: 'Small', bg: '#dc2626' },
+      3: { color: 'Green', size: 'Small', bg: '#16a34a' },
+      4: { color: 'Red', size: 'Small', bg: '#dc2626' },
+      5: { color: 'Violet+Green', size: 'Big', bg: 'linear-gradient(135deg,#a855f7,#16a34a)' },
+      6: { color: 'Red', size: 'Big', bg: '#dc2626' },
+      7: { color: 'Green', size: 'Big', bg: '#16a34a' },
+      8: { color: 'Red', size: 'Big', bg: '#dc2626' },
+      9: { color: 'Green', size: 'Big', bg: '#16a34a' }
+    };
+
+    function updateBallPreview(val) {
+      const preview = document.getElementById('ballPreview');
+      if (!val && val !== '0') {
+        preview.style.display = 'none';
+        return;
+      }
+      const info = colorMap[val];
+      preview.style.display = 'flex';
+      document.getElementById('ballPreviewCircle').style.background = info.bg;
+      document.getElementById('ballPreviewCircle').textContent = val;
+      document.getElementById('ballPreviewNum').textContent = 'Number ' + val;
+      document.getElementById('ballPreviewInfo').textContent = info.color + ' · ' + info.size;
+    }
+
+    function setForceBall(val) {
+      if (val === '' || val === null) {
+        localStorage.removeItem('ct_force_ball');
+        document.getElementById('ballStatus').textContent = 'Current: Auto (Random)';
+        document.getElementById('quickBallStatus').textContent = 'Current: Auto (Random)';
+        updateBallPreview(null);
+        toast('Reset to Auto Random');
+      } else {
+        localStorage.setItem('ct_force_ball', val);
+        // history
+        let hist = JSON.parse(localStorage.getItem('ct_force_history') || '[]');
+        hist.unshift({ num: val, time: new Date().toLocaleString() });
+        if (hist.length > 20) hist = hist.slice(0, 20);
+        localStorage.setItem('ct_force_history', JSON.stringify(hist));
+        document.getElementById('ballStatus').textContent = 'Forced Next Ball: ' + val;
+        document.getElementById('quickBallStatus').textContent = 'Forced Next Ball: ' + val;
+        updateBallPreview(val);
+        toast('Next ball forced to ' + val);
+        renderForceHistory();
+      }
+    }
+
+    document.getElementById('setBallBtn').onclick = () => setForceBall(document.getElementById('ballSel').value);
+    document.getElementById('clearBallBtn').onclick = () => {
+      document.getElementById('ballSel').value = '';
+      setForceBall('');
+    };
+    document.getElementById('quickSetBall').onclick = () => {
+      const v = document.getElementById('quickBall').value;
+      document.getElementById('ballSel').value = v;
+      setForceBall(v);
+    };
+    document.getElementById('ballSel').onchange = () => updateBallPreview(document.getElementById('ballSel').value);
+
+    function renderForceHistory() {
+      const hist = JSON.parse(localStorage.getItem('ct_force_history') || '[]');
+      const el = document.getElementById('forceHistory');
+      if (!hist.length) { el.innerHTML = '<span class="muted">No forced results yet.</span>'; return; }
+      el.innerHTML = hist.map(h => `<div style="padding:6px 0;border-bottom:1px solid var(--border);">#${h.num} · ${h.time}</div>`).join('');
+    }
+
+    // ============ AVIATOR FORCE ============
+    function setCrash(val) {
+      if (!val || val < 1) {
+        localStorage.removeItem('av_force_crash');
+        document.getElementById('crashStatus').textContent = 'Current: Auto (Random)';
+        toast('Crash reset to Auto');
+        return;
+      }
+      localStorage.setItem('av_force_crash', Number(val).toFixed(2));
+      document.getElementById('crashStatus').textContent = 'Forced Next Crash: ' + Number(val).toFixed(2) + 'x';
+      toast('Next crash set to ' + Number(val).toFixed(2) + 'x');
+    }
+    window.setCrashPreset = (v) => {
+      document.getElementById('crashInp').value = v;
+      setCrash(v);
+    };
+    document.getElementById('setCrashBtn').onclick = () => setCrash(parseFloat(document.getElementById('crashInp').value));
+    document.getElementById('clearCrashBtn').onclick = () => {
+      document.getElementById('crashInp').value = '';
+      setCrash(null);
+    };
+
+    // ============ USERS ============
+    function loadUsers() {
+      try {
+        return JSON.parse(localStorage.getItem('ct_users') || '[]');
+      } catch { return []; }
+    }
+    function saveUsers(users) {
+      localStorage.setItem('ct_users', JSON.stringify(users));
+    }
+
+    function renderUsers() {
+      const users = loadUsers();
+      const tbody = document.getElementById('usersTableBody');
+      if (!users.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="muted">No users found</td></tr>';
+        return;
+      }
+      tbody.innerHTML = users.map(u => `
+        <tr>
+          <td>${u.email || u.id || '—'}</td>
+          <td>₹${Number(u.balance || 0).toFixed(2)}</td>
+          <td>${u.joined || '—'}</td>
+          <td><button class="btn btn-sm btn-outline" onclick="resetUserBal('${u.email}')">Reset Bal</button></td>
+        </tr>
+      `).join('');
+    }
+    window.resetUserBal = (email) => {
+      const users = loadUsers();
+      const u = users.find(x => x.email === email);
+      if (u) { u.balance = 1000; saveUsers(users); renderUsers(); refreshStats(); toast('Balance reset to ₹1000'); }
+    };
+
+    document.getElementById('addBalBtn').onclick = () => {
+      const email = document.getElementById('addBalEmail').value.trim();
+      const amt = parseFloat(document.getElementById('addBalAmt').value);
+      if (!email || !amt) return toast('Enter email & amount', 'error');
+      let users = loadUsers();
+      let u = users.find(x => x.email === email);
+      if (!u) {
+        u = { email, balance: 0, joined: new Date().toLocaleDateString() };
+        users.push(u);
+      }
+      u.balance = (Number(u.balance) || 0) + amt;
+      saveUsers(users);
+      // also update current session if same user
+      const cur = localStorage.getItem('ct_current_user');
+      if (cur === email) {
+        localStorage.setItem('ct_balance_' + email, u.balance);
+      }
+      renderUsers();
+      refreshStats();
+      toast('₹' + amt + ' added to ' + email);
+      document.getElementById('addBalAmt').value = '';
+    };
+
+    // ============ WALLET REQUESTS ============
+    function renderWallet() {
+      const deps = JSON.parse(localStorage.getItem('ct_pending_deposits') || '[]');
+      const wds = JSON.parse(localStorage.getItem('ct_pending_withdraws') || '[]');
+
+      const depEl = document.getElementById('depositsList');
+      if (!deps.length) depEl.innerHTML = '<span class="muted">No pending deposits</span>';
+      else depEl.innerHTML = deps.map((d, i) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-weight:600;">₹${d.amount} · ${d.email || 'User'}</div>
+            <div class="muted">${d.ref || ''} · ${d.time || ''}</div>
+          </div>
+          <div class="row" style="gap:6px;flex:none;">
+            <button class="btn btn-sm btn-green" onclick="approveDep(${i})">Approve</button>
+            <button class="btn btn-sm btn-red" onclick="rejectDep(${i})">Reject</button>
+          </div>
+        </div>
+      `).join('');
+
+      const wdEl = document.getElementById('withdrawsList');
+      if (!wds.length) wdEl.innerHTML = '<span class="muted">No pending withdrawals</span>';
+      else wdEl.innerHTML = wds.map((w, i) => `
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
+          <div>
+            <div style="font-weight:600;">₹${w.amount} · ${w.email || 'User'}</div>
+            <div class="muted">${w.upi || ''} · ${w.time || ''}</div>
+          </div>
+          <div class="row" style="gap:6px;flex:none;">
+            <button class="btn btn-sm btn-green" onclick="approveWd(${i})">Approve</button>
+            <button class="btn btn-sm btn-red" onclick="rejectWd(${i})">Reject</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    window.approveDep = (i) => {
+      let deps = JSON.parse(localStorage.getItem('ct_pending_deposits') || '[]');
+      const d = deps[i];
+      if (!d) return;
+      // credit user
+      let users = loadUsers();
+      let u = users.find(x => x.email === d.email);
+      if (!u) { u = { email: d.email, balance: 0, joined: new Date().toLocaleDateString() }; users.push(u); }
+      u.balance = (Number(u.balance) || 0) + Number(d.amount);
+      saveUsers(users);
+      deps.splice(i, 1);
+      localStorage.setItem('ct_pending_deposits', JSON.stringify(deps));
+      renderWallet(); refreshStats(); renderUsers();
+      toast('Deposit approved · ₹' + d.amount);
+    };
+    window.rejectDep = (i) => {
+      let deps = JSON.parse(localStorage.getItem('ct_pending_deposits') || '[]');
+      deps.splice(i, 1);
+      localStorage.setItem('ct_pending_deposits', JSON.stringify(deps));
+      renderWallet(); refreshStats();
+      toast('Deposit rejected', 'error');
+    };
+    window.approveWd = (i) => {
+      let wds = JSON.parse(localStorage.getItem('ct_pending_withdraws') || '[]');
+      wds.splice(i, 1);
+      localStorage.setItem('ct_pending_withdraws', JSON.stringify(wds));
+      renderWallet(); refreshStats();
+      toast('Withdrawal approved');
+    };
+    window.rejectWd = (i) => {
+      let wds = JSON.parse(localStorage.getItem('ct_pending_withdraws') || '[]');
+      const w = wds[i];
+      // refund
+      if (w && w.email) {
+        let users = loadUsers();
+        let u = users.find(x => x.email === w.email);
+        if (u) { u.balance = (Number(u.balance) || 0) + Number(w.amount); saveUsers(users); }
+      }
+      wds.splice(i, 1);
+      localStorage.setItem('ct_pending_withdraws', JSON.stringify(wds));
+      renderWallet(); refreshStats(); renderUsers();
+      toast('Withdrawal rejected · amount refunded', 'error');
+    };
+
+    // ============ STATS ============
+    function refreshStats() {
+      const users = loadUsers();
+      const totalBal = users.reduce((s, u) => s + (Number(u.balance) || 0), 0);
+      const deps = JSON.parse(localStorage.getItem('ct_pending_deposits') || '[]');
+      const wds = JSON.parse(localStorage.getItem('ct_pending_withdraws') || '[]');
+      document.getElementById('statUsers').textContent = users.length;
+      document.getElementById('statBalance').textContent = '₹' + totalBal.toFixed(0);
+      document.getElementById('statDeposits').textContent = deps.length;
+      document.getElementById('statWithdraws').textContent = wds.length;
+    }
+
+    function refreshAll() {
+      // restore current force states
+      const b = localStorage.getItem('ct_force_ball');
+      const c = localStorage.getItem('av_force_crash');
+      if (b !== null && b !== '') {
+        document.getElementById('ballSel').value = b;
+        document.getElementById('quickBall').value = b;
+        document.getElementById('ballStatus').textContent = 'Forced Next Ball: ' + b;
+        document.getElementById('quickBallStatus').textContent = 'Forced Next Ball: ' + b;
+        updateBallPreview(b);
+      } else {
+        document.getElementById('ballStatus').textContent = 'Current: Auto (Random)';
+        document.getElementById('quickBallStatus').textContent = 'Current: Auto (Random)';
+      }
+      if (c) {
+        document.getElementById('crashInp').value = c;
+        document.getElementById('crashStatus').textContent = 'Forced Next Crash: ' + c + 'x';
+      } else {
+        document.getElementById('crashStatus').textContent = 'Current: Auto (Random)';
+      }
+      renderUsers();
+      renderWallet();
+      renderForceHistory();
+      refreshStats();
+    }
+
+    // ============ SETTINGS ============
+    document.getElementById('savePassBtn').onclick = () => {
+      const p = document.getElementById('newPass').value;
+      if (!p || p.length < 4) return toast('Min 4 characters', 'error');
+      localStorage.setItem('ct_admin_pass', p);
+      document.getElementById('newPass').value = '';
+      toast('Password updated');
+    };
+    document.getElementById('clearForceBtn').onclick = () => {
+      localStorage.removeItem('ct_force_ball');
+      localStorage.removeItem('av_force_crash');
+      localStorage.removeItem('ct_force_history');
+      refreshAll();
+      toast('All forced results cleared');
+    };
+    document.getElementById('resetDemoBtn').onclick = () => {
+      if (!confirm('Reset all demo users & requests?')) return;
+      localStorage.removeItem('ct_users');
+      localStorage.removeItem('ct_pending_deposits');
+      localStorage.removeItem('ct_pending_withdraws');
+      refreshAll();
+      toast('Demo data reset');
+    };
+  </script>
+</body>
+</html>

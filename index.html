@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ColorTrade Pro · 50+ Games</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+:root{--bg:#070b14;--card:#151c2e;--border:rgba(255,255,255,.06);--text:#f0f4fc;--muted:#7a879e}
+*{box-sizing:border-box;margin:0;padding:0;font-family:Inter,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 50% at 20% -10%,rgba(139,92,246,.16) 0%,transparent 50%),radial-gradient(ellipse 60% 40% at 90% 10%,rgba(236,72,153,.1) 0%,transparent 45%);pointer-events:none;z-index:0}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding-bottom:90px}
+.header{position:sticky;top:0;z-index:100;background:rgba(7,11,20,.82);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:14px 18px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-weight:900;font-size:1.2rem;letter-spacing:-.03em;background:linear-gradient(135deg,#c084fc,#f472b6,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header-right{display:flex;align-items:center;gap:10px}
+.bal-pill{display:flex;align-items:center;gap:6px;background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.25);padding:7px 12px;border-radius:100px;font-weight:700;font-size:.85rem;color:#34d399}
+.bal-pill span{font-size:.65rem;opacity:.7}
+.icon-btn{width:38px;height:38px;border-radius:11px;background:var(--card);border:1px solid var(--border);display:grid;place-items:center;color:var(--muted);text-decoration:none;font-size:1rem}
+.hero{padding:28px 18px 16px;text-align:center}
+.hero-badge{display:inline-flex;gap:6px;background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.25);padding:4px 12px;border-radius:100px;font-size:.68rem;font-weight:600;color:#c4b5fd;letter-spacing:.04em;text-transform:uppercase;margin-bottom:12px}
+.hero h1{font-size:clamp(1.6rem,5vw,2.2rem);font-weight:900;letter-spacing:-.03em;margin-bottom:6px}
+.hero h1 em{font-style:normal;background:linear-gradient(135deg,#a78bfa,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero p{color:var(--muted);font-size:.88rem}
+.controls{padding:0 18px 16px}
+.search-box{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px 16px;margin-bottom:14px}
+.search-box input{flex:1;background:transparent;border:none;outline:none;color:var(--text);font-size:.92rem;font-weight:500}
+.cats{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.cats::-webkit-scrollbar{display:none}
+.cat-btn{flex-shrink:0;padding:8px 16px;border-radius:100px;border:1px solid var(--border);background:var(--card);color:var(--muted);font-weight:600;font-size:.78rem;cursor:pointer}
+.cat-btn.active{background:linear-gradient(135deg,#7c3aed,#a855f7);border-color:transparent;color:#fff;box-shadow:0 4px 18px rgba(124,58,237,.3)}
+.section{padding:0 18px 24px}
+.section-title{font-size:.9rem;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.section-title .count{background:rgba(255,255,255,.06);padding:2px 8px;border-radius:6px;font-size:.68rem;color:var(--muted)}
+.games-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:560px){.games-grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:820px){.games-grid{grid-template-columns:repeat(4,1fr);gap:14px}}
+.game-card{position:relative;background:var(--card);border:1px solid var(--border);border-radius:16px;overflow:hidden;cursor:pointer;transition:all .22s cubic-bezier(.4,0,.2,1);text-decoration:none;color:inherit;display:block}
+.game-card:hover{transform:translateY(-3px) scale(1.02);border-color:rgba(139,92,246,.3);box-shadow:0 16px 36px -10px rgba(0,0,0,.5),0 0 24px rgba(139,92,246,.1)}
+.game-card:active{transform:scale(.98)}
+.game-thumb{height:96px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.game-thumb .emoji{font-size:2.4rem;filter:drop-shadow(0 6px 14px rgba(0,0,0,.4));position:relative;z-index:2;transition:transform .25s}
+.game-card:hover .emoji{transform:scale(1.1) translateY(-3px)}
+.game-thumb::after{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:linear-gradient(135deg,transparent 40%,rgba(255,255,255,.07) 50%,transparent 60%);transform:rotate(25deg)}
+.game-info{position:relative;z-index:2;padding:10px 12px 12px;margin-top:-18px;background:linear-gradient(180deg,transparent,var(--card) 28%)}
+.game-name{font-weight:700;font-size:.78rem;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.game-meta{display:flex;justify-content:space-between;font-size:.68rem;color:var(--muted)}
+.badge{position:absolute;top:8px;right:8px;z-index:5;padding:3px 8px;border-radius:6px;font-size:.58rem;font-weight:800;letter-spacing:.03em;text-transform:uppercase;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:90;background:rgba(7,11,20,.92);backdrop-filter:blur(16px);border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:8px 0 max(10px,env(safe-area-inset-bottom));max-width:1100px;margin:0 auto}
+.nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--muted);font-size:.62rem;font-weight:600;text-decoration:none;padding:4px 12px}
+.nav-item.active{color:#c4b5fd}
+.nav-item .ico{font-size:1.15rem}
+.footer{text-align:center;padding:16px;color:var(--muted);font-size:.72rem}
+.footer a{color:#a78bfa;text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="header">
+  <div class="logo">ColorTrade Pro</div>
+  <div class="header-right">
+    <div class="bal-pill" id="balPill"><span>BAL</span> ₹1,000.00</div>
+    <a href="admin.html" class="icon-btn">⚙️</a>
+  </div>
+</header>
+<section class="hero">
+  <div class="hero-badge">● 52 Live Games</div>
+  <h1>Play <em>All</em> Games</h1>
+  <p>Every game is playable · Virtual credits</p>
+</section>
+<div class="controls">
+  <div class="search-box"><span style="opacity:.5">⌕</span><input type="text" id="searchInput" placeholder="Search games..."></div>
+  <div class="cats">
+    <button class="cat-btn active" data-cat="all">All</button>
+    <button class="cat-btn" data-cat="prediction">Prediction</button>
+    <button class="cat-btn" data-cat="crash">Crash</button>
+    <button class="cat-btn" data-cat="casino">Casino</button>
+    <button class="cat-btn" data-cat="mini">Mini</button>
+    <button class="cat-btn" data-cat="lottery">Lottery</button>
+  </div>
+</div>
+<section class="section">
+  <div class="section-title">All Games <span class="count" id="gameCount">0</span></div>
+  <div class="games-grid" id="gamesGrid"></div>
+</section>
+<div class="footer">ColorTrade Pro · Demo · <a href="admin.html">Admin Panel</a></div>
+</div>
+<nav class="bottom-nav">
+  <a href="index.html" class="nav-item active"><span class="ico">⌂</span>Home</a>
+  <a href="color.html" class="nav-item"><span class="ico">◉</span>Color</a>
+  <a href="aviator.html" class="nav-item"><span class="ico">✈</span>Aviator</a>
+  <a href="mines.html" class="nav-item"><span class="ico">◈</span>Mines</a>
+  <a href="admin.html" class="nav-item"><span class="ico">⚙</span>Admin</a>
+</nav>
+<script>
+const GAMES = [{"id": "color", "name": "Color Prediction", "cat": "prediction", "emoji": "\ud83c\udfa8", "gradient": "linear-gradient(135deg,#7c3aed,#a855f7)", "badge": "live", "link": "color.html", "players": "5.2k", "desc": "Bet on Red, Green or Violet"}, {"id": "wingo1", "name": "WinGo 1 Min", "cat": "prediction", "emoji": "\ud83d\udfe2", "gradient": "linear-gradient(135deg,#16a34a,#15803d)", "badge": "live", "link": "wingo1.html", "players": "1.3k", "desc": "1 minute color rounds"}, {"id": "wingo3", "name": "WinGo 3 Min", "cat": "prediction", "emoji": "\ud83d\udfe2", "gradient": "linear-gradient(135deg,#22c55e,#16a34a)", "badge": "live", "link": "wingo3.html", "players": "2.8k", "desc": "3 minute color rounds"}, {"id": "wingo5", "name": "WinGo 5 Min", "cat": "prediction", "emoji": "\ud83d\udfe2", "gradient": "linear-gradient(135deg,#4ade80,#16a34a)", "badge": "live", "link": "wingo5.html", "players": "3.4k", "desc": "5 minute color rounds"}, {"id": "k3", "name": "K3 Lottery", "cat": "prediction", "emoji": "\ud83c\udfb2", "gradient": "linear-gradient(135deg,#f59e0b,#d97706)", "badge": "live", "link": "k3.html", "players": "4.5k", "desc": "Sum of 3 dice"}, {"id": "d5", "name": "5D Lottery", "cat": "prediction", "emoji": "5\ufe0f\u20e3", "gradient": "linear-gradient(135deg,#3b82f6,#2563eb)", "badge": "live", "link": "d5.html", "players": "1.7k", "desc": "Predict 0-9 number"}, {"id": "trx", "name": "TRX Hash", "cat": "prediction", "emoji": "\ud83d\udd17", "gradient": "linear-gradient(135deg,#ef4444,#dc2626)", "badge": "live", "link": "trx.html", "players": "5.6k", "desc": "Hash based number"}, {"id": "parity", "name": "Parity", "cat": "prediction", "emoji": "\ud83d\udd04", "gradient": "linear-gradient(135deg,#14b8a6,#0d9488)", "badge": "live", "link": "parity.html", "players": "4.2k", "desc": "Odd or Even"}, {"id": "bigsmall", "name": "Big / Small", "cat": "prediction", "emoji": "\ud83d\udccf", "gradient": "linear-gradient(135deg,#06b6d4,#0891b2)", "badge": "live", "link": "bigsmall.html", "players": "1.8k", "desc": "Big 5-9 \u00b7 Small 0-4"}, {"id": "oddeven", "name": "Odd / Even", "cat": "prediction", "emoji": "\u2696\ufe0f", "gradient": "linear-gradient(135deg,#ec4899,#db2777)", "badge": "live", "link": "oddeven.html", "players": "3.3k", "desc": "Odd or Even number"}, {"id": "numberguess", "name": "Number Guess", "cat": "prediction", "emoji": "\ud83d\udd22", "gradient": "linear-gradient(135deg,#8b5cf6,#7c3aed)", "badge": "live", "link": "numberguess.html", "players": "3.4k", "desc": "Guess the number 0-9"}, {"id": "color30", "name": "Color 30s", "cat": "prediction", "emoji": "\u23f1\ufe0f", "gradient": "linear-gradient(135deg,#7c3aed,#6d28d9)", "badge": "live", "link": "color30.html", "players": "4.3k", "desc": "Fast 30 second rounds"}, {"id": "color60", "name": "Color 60s", "cat": "prediction", "emoji": "\ud83d\udd50", "gradient": "linear-gradient(135deg,#6d28d9,#5b21b6)", "badge": "live", "link": "color60.html", "players": "1.1k", "desc": "60 second rounds"}, {"id": "aviator", "name": "Aviator", "cat": "crash", "emoji": "\u2708\ufe0f", "gradient": "linear-gradient(135deg,#e11d48,#be123c)", "badge": "live", "link": "aviator.html", "players": "4.5k", "desc": "Cash out before crash"}, {"id": "jetx", "name": "JetX", "cat": "crash", "emoji": "\ud83d\ude80", "gradient": "linear-gradient(135deg,#f97316,#ea580c)", "badge": "live", "link": "jetx.html", "players": "7.2k", "desc": "Jet crash multiplier"}, {"id": "crashx", "name": "CrashX", "cat": "crash", "emoji": "\ud83d\udca5", "gradient": "linear-gradient(135deg,#dc2626,#b91c1c)", "badge": "live", "link": "crashx.html", "players": "9.9k", "desc": "Classic crash game"}, {"id": "luckyjet", "name": "Lucky Jet", "cat": "crash", "emoji": "\ud83d\udee9\ufe0f", "gradient": "linear-gradient(135deg,#0ea5e9,#0284c7)", "badge": "live", "link": "luckyjet.html", "players": "4.8k", "desc": "Lucky flight"}, {"id": "spaceman", "name": "Spaceman", "cat": "crash", "emoji": "\ud83d\udc68\u200d\ud83d\ude80", "gradient": "linear-gradient(135deg,#6366f1,#4f46e5)", "badge": "live", "link": "spaceman.html", "players": "2.0k", "desc": "Space crash"}, {"id": "rocket", "name": "Rocket Crash", "cat": "crash", "emoji": "\ud83d\ude80", "gradient": "linear-gradient(135deg,#f43f5e,#e11d48)", "badge": "live", "link": "rocket.html", "players": "5.1k", "desc": "Rocket multiplier"}, {"id": "balloon", "name": "Balloon", "cat": "crash", "emoji": "\ud83c\udf88", "gradient": "linear-gradient(135deg,#fb7185,#e11d48)", "badge": "live", "link": "balloon.html", "players": "8.8k", "desc": "Pop before it bursts"}, {"id": "limbo", "name": "Limbo", "cat": "crash", "emoji": "\ud83d\udcc8", "gradient": "linear-gradient(135deg,#8b5cf6,#7c3aed)", "badge": "live", "link": "limbo.html", "players": "9.2k", "desc": "Target multiplier"}, {"id": "mines", "name": "Mines", "cat": "casino", "emoji": "\ud83d\udca3", "gradient": "linear-gradient(135deg,#475569,#334155)", "badge": "live", "link": "mines.html", "players": "5.6k", "desc": "Find gems avoid mines"}, {"id": "dice", "name": "Classic Dice", "cat": "casino", "emoji": "\ud83c\udfb2", "gradient": "linear-gradient(135deg,#7c3aed,#6d28d9)", "badge": "live", "link": "dice.html", "players": "6.1k", "desc": "Roll under or over"}, {"id": "plinko", "name": "Plinko", "cat": "casino", "emoji": "\ud83d\udccd", "gradient": "linear-gradient(135deg,#2563eb,#1d4ed8)", "badge": "live", "link": "plinko.html", "players": "2.3k", "desc": "Drop the ball"}, {"id": "roulette", "name": "Roulette", "cat": "casino", "emoji": "\ud83c\udfb0", "gradient": "linear-gradient(135deg,#16a34a,#15803d)", "badge": "live", "link": "roulette.html", "players": "2.3k", "desc": "Red or Green"}, {"id": "hilo", "name": "Hi-Lo", "cat": "casino", "emoji": "\u2195\ufe0f", "gradient": "linear-gradient(135deg,#0d9488,#0f766e)", "badge": "live", "link": "hilo.html", "players": "7.1k", "desc": "Higher or Lower"}, {"id": "wheel", "name": "Lucky Wheel", "cat": "casino", "emoji": "\ud83c\udfa1", "gradient": "linear-gradient(135deg,#f59e0b,#d97706)", "badge": "live", "link": "wheel.html", "players": "8.1k", "desc": "Spin the wheel"}, {"id": "slots", "name": "Fruit Slots", "cat": "casino", "emoji": "\ud83c\udf52", "gradient": "linear-gradient(135deg,#ec4899,#db2777)", "badge": "live", "link": "slots.html", "players": "9.6k", "desc": "Match the fruits"}, {"id": "sicbo", "name": "Sic Bo", "cat": "casino", "emoji": "\ud83c\udc04", "gradient": "linear-gradient(135deg,#dc2626,#b91c1c)", "badge": "live", "link": "sicbo.html", "players": "8.2k", "desc": "3 dice sum"}, {"id": "dragon", "name": "Dragon Tiger", "cat": "casino", "emoji": "\ud83d\udc09", "gradient": "linear-gradient(135deg,#dc2626,#991b1b)", "badge": "live", "link": "dragon.html", "players": "4.5k", "desc": "Dragon vs Tiger"}, {"id": "andar", "name": "Andar Bahar", "cat": "casino", "emoji": "\ud83c\udca1", "gradient": "linear-gradient(135deg,#b45309,#92400e)", "badge": "live", "link": "andar.html", "players": "7.5k", "desc": "Andar or Bahar"}, {"id": "blackjack", "name": "Blackjack", "cat": "casino", "emoji": "\ud83c\udccf", "gradient": "linear-gradient(135deg,#334155,#1e293b)", "badge": "live", "link": "blackjack.html", "players": "5.6k", "desc": "Get close to 21"}, {"id": "baccarat", "name": "Baccarat", "cat": "casino", "emoji": "\ud83c\udfb4", "gradient": "linear-gradient(135deg,#0f766e,#134e4a)", "badge": "live", "link": "baccarat.html", "players": "3.6k", "desc": "Player or Banker"}, {"id": "poker", "name": "Teen Patti", "cat": "casino", "emoji": "\u2660\ufe0f", "gradient": "linear-gradient(135deg,#6d28d9,#5b21b6)", "badge": "live", "link": "poker.html", "players": "9.6k", "desc": "3 card poker"}, {"id": "keno", "name": "Keno", "cat": "lottery", "emoji": "\ud83d\udd22", "gradient": "linear-gradient(135deg,#6366f1,#4f46e5)", "badge": "live", "link": "keno.html", "players": "9.6k", "desc": "Pick lucky numbers"}, {"id": "chicken", "name": "Chicken Road", "cat": "mini", "emoji": "\ud83d\udc14", "gradient": "linear-gradient(135deg,#f97316,#ea580c)", "badge": "live", "link": "chicken.html", "players": "8.5k", "desc": "Cross the road"}, {"id": "snake", "name": "Snake Ladder", "cat": "mini", "emoji": "\ud83d\udc0d", "gradient": "linear-gradient(135deg,#16a34a,#15803d)", "badge": "live", "link": "snake.html", "players": "4.9k", "desc": "Roll and climb"}, {"id": "ludo", "name": "Ludo", "cat": "mini", "emoji": "\ud83c\udfaf", "gradient": "linear-gradient(135deg,#dc2626,#b91c1c)", "badge": "live", "link": "ludo.html", "players": "3.9k", "desc": "Classic ludo roll"}, {"id": "football", "name": "Football Kick", "cat": "mini", "emoji": "\u26bd", "gradient": "linear-gradient(135deg,#16a34a,#14532d)", "badge": "live", "link": "football.html", "players": "7.9k", "desc": "Aim the shot"}, {"id": "cricket", "name": "Cricket Hit", "cat": "mini", "emoji": "\ud83c\udfcf", "gradient": "linear-gradient(135deg,#f59e0b,#d97706)", "badge": "live", "link": "cricket.html", "players": "6.3k", "desc": "Hit for six"}, {"id": "penalty", "name": "Penalty Shot", "cat": "mini", "emoji": "\ud83e\udd45", "gradient": "linear-gradient(135deg,#16a34a,#166534)", "badge": "live", "link": "penalty.html", "players": "4.5k", "desc": "Left Right Center"}, {"id": "darts", "name": "Darts", "cat": "mini", "emoji": "\ud83c\udfaf", "gradient": "linear-gradient(135deg,#dc2626,#991b1b)", "badge": "live", "link": "darts.html", "players": "5.5k", "desc": "Hit the bullseye"}, {"id": "ringtoss", "name": "Ring Toss", "cat": "mini", "emoji": "\ud83d\udc8d", "gradient": "linear-gradient(135deg,#a855f7,#7c3aed)", "badge": "live", "link": "ringtoss.html", "players": "6.9k", "desc": "Land the ring"}, {"id": "archery", "name": "Archery", "cat": "mini", "emoji": "\ud83c\udff9", "gradient": "linear-gradient(135deg,#0ea5e9,#0284c7)", "badge": "live", "link": "archery.html", "players": "9.5k", "desc": "Hit the target"}, {"id": "carrom", "name": "Carrom", "cat": "mini", "emoji": "\u26aa", "gradient": "linear-gradient(135deg,#a8a29e,#78716c)", "badge": "live", "link": "carrom.html", "players": "4.8k", "desc": "Strike the coins"}, {"id": "mega", "name": "Mega Millions", "cat": "lottery", "emoji": "\ud83d\udcb0", "gradient": "linear-gradient(135deg,#f59e0b,#b45309)", "badge": "live", "link": "mega.html", "players": "9.6k", "desc": "Big jackpot numbers"}, {"id": "scratch", "name": "Scratch Card", "cat": "lottery", "emoji": "\ud83c\udfab", "gradient": "linear-gradient(135deg,#ec4899,#be185d)", "badge": "live", "link": "scratch.html", "players": "1.4k", "desc": "Scratch to win"}, {"id": "bingo", "name": "Bingo 75", "cat": "lottery", "emoji": "\ud83c\udd71\ufe0f", "gradient": "linear-gradient(135deg,#14b8a6,#0d9488)", "badge": "live", "link": "bingo.html", "players": "3.0k", "desc": "Mark the numbers"}, {"id": "daily", "name": "Daily Lotto", "cat": "lottery", "emoji": "\ud83c\udf9f\ufe0f", "gradient": "linear-gradient(135deg,#7c3aed,#6d28d9)", "badge": "live", "link": "daily.html", "players": "6.2k", "desc": "Daily draw"}, {"id": "power", "name": "Power Ball", "cat": "lottery", "emoji": "\ud83d\udd34", "gradient": "linear-gradient(135deg,#ef4444,#b91c1c)", "badge": "live", "link": "power.html", "players": "2.9k", "desc": "Power number"}, {"id": "quickpick", "name": "Quick Pick", "cat": "lottery", "emoji": "\u26a1", "gradient": "linear-gradient(135deg,#3b82f6,#2563eb)", "badge": "live", "link": "quickpick.html", "players": "5.2k", "desc": "Instant pick"}, {"id": "lotto649", "name": "Lotto 6/49", "cat": "lottery", "emoji": "\ud83c\udfb1", "gradient": "linear-gradient(135deg,#0ea5e9,#0284c7)", "badge": "live", "link": "lotto649.html", "players": "9.3k", "desc": "6 from 49"}];
+let currentCat='all',searchQ='';
+function render(){
+  const list=GAMES.filter(g=>(currentCat==='all'||g.cat===currentCat)&&(!searchQ||g.name.toLowerCase().includes(searchQ)));
+  document.getElementById('gameCount').textContent=list.length;
+  document.getElementById('gamesGrid').innerHTML=list.map(g=>`
+    <a class="game-card" href="${g.link}">
+      <div class="badge">live</div>
+      <div class="game-thumb" style="background:${g.gradient}">
+        <span class="emoji">${g.emoji}</span>
+      </div>
+      <div class="game-info">
+        <div class="game-name">${g.name}</div>
+        <div class="game-meta"><span>👥 ${g.players}</span><span>Play →</span></div>
+      </div>
+    </a>`).join('');
+}
+document.querySelectorAll('.cat-btn').forEach(btn=>{
+  btn.onclick=()=>{document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');currentCat=btn.dataset.cat;render();};
+});
+document.getElementById('searchInput').oninput=e=>{searchQ=e.target.value.trim().toLowerCase();render();};
+(function(){
+  const users=JSON.parse(localStorage.getItem('ct_users')||'[]');
+  const cur=localStorage.getItem('ct_current_user')||'demo';
+  const u=users.find(x=>x.email===cur);
+  const bal=u?(u.balance||1000):1000;
+  document.getElementById('balPill').innerHTML='<span>BAL</span> ₹'+Number(bal).toLocaleString('en-IN',{minimumFractionDigits:2});
+})();
+render();
+</script>
+</body>
+</html>
